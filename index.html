@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Ritika ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Define Theme Colors */
+        :root {
+            --dark-bg: #090205; /* Deep dark purple-red */
+            --romantic-red: #d32f2f;
+            --soft-purple: #9c27b0;
+            --pink-glow: #ff4081;
+            --text-main: #fbe9e7;
+            --glow-effect: 0 0 15px #ff4081;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* Mobile friendly clicks */
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; /* Prevent scrolling during animations */
+            text-align: center;
+            height: 100vh;
+        }
+
+        /* Continuous Radial Glow Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(211, 47, 47, 0.15) 0%, rgba(9, 2, 5, 0) 70%);
+            z-index: -2;
+        }
+
+        /* Floating Hearts Container */
+        #hearts-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Transition Pages */
+        .page {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            padding: 20px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Text Styles */
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3rem;
+            color: var(--romantic-red);
+            text-shadow: var(--glow-effect);
+            margin-bottom: 10px;
+        }
+
+        p.subtext {
+            font-size: 1.1rem;
+            color: #fce4ec;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(45deg, var(--romantic-red), var(--soft-purple));
+            border: none;
+            padding: 15px 35px;
+            color: white;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 64, 129, 0.5);
+            transition: 0.3s;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Page 2: Photo Memories Styles */
+        .gallery-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 90%;
+            margin-bottom: 30px;
+        }
+
+        .photo-card {
+            width: 100%;
+            max-width: 280px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 64, 129, 0.2);
+            position: relative;
+            transition: 0.5s;
+        }
+
+        /* Zoom Effect */
+        .photo-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 64, 129, 0.4);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .caption {
+            padding: 10px;
+            background: rgba(9, 2, 5, 0.8);
+            color: #fce4ec;
+            font-size: 0.9rem;
+            font-style: italic;
+            position: absolute;
+            bottom: 0; left: 0; width: 100%;
+        }
+
+        /* Page 3: Love Message Styles */
+        .message-box {
+            background: rgba(9, 2, 5, 0.7);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid var(--pink-glow);
+            box-shadow: 0 0 20px rgba(255, 64, 129, 0.2);
+            max-width: 320px;
+            line-height: 1.7;
+        }
+
+        /* Background for Message */
+        #message-hearts {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(rgba(211, 47, 47, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* Page 4: Surprise Page Styles */
+        #final-surprise {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .final-message {
+            font-size: 1.5rem;
+            color: var(--pink-glow);
+            font-weight: 600;
+            text-shadow: 0 0 10px #ff4081;
+            margin-bottom: 20px;
+        }
+
+        .surprise-photo-card {
+            width: 90%;
+            max-width: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(255, 64, 129, 0.5);
+            border: 2px solid rgba(255, 64, 129, 0.3);
+        }
+
+        .surprise-photo-card img {
+            width: 100%;
+            display: block;
+        }
+
+        /* Typed Animation Keyframes */
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            from, to { border-color: transparent; }
+            50% { border-color: var(--text-main); }
+        }
+
+        /* Floating Hearts Animation */
+        .heart {
+            position: fixed;
+            color: rgba(211, 47, 47, 0.8);
+            font-size: 18px;
+            user-select: none;
+            pointer-events: none;
+            animation: floatHeart 4s ease-in forwards;
+        }
+
+        @keyframes floatHeart {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hearts-container"></div>
+    <div id="message-hearts"></div>
+
+    <section id="page1" class="page active">
+        <h1>Happy Birthday Ritika ❤️</h1>
+        <p class="subtext">Happy b’day babygirl… this surprise is only for you 😘</p>
+        <button class="btn" onclick="nextPage(2)">Click to Enter 🎁</button>
+    </section>
+
+    <section id="page2" class="page">
+        <h1>Memories We Made</h1>
+        <div class="gallery-container">
+            <div class="photo-card">
+                <img src="provided_photo.png" alt="Memory 1">
+                <div class="caption">“The moment I saw you… everything felt different ❤️”</div>
+            </div>
+            <div class="photo-card">
+                <img src="special_photo.png" alt="Memory 2">
+                <div class="caption">“You don’t even know how special you are to me 😌”</div>
+            </div>
+        </div>
+        <button class="btn" onclick="nextPage(3)">Continue ❤️</button>
+    </section>
+
+    <section id="page3" class="page">
+        <h1>For My Ritika...</h1>
+        <div class="message-box">
+            <p id="typed-text"></p>
+        </div>
+        <button class="btn" style="margin-top: 30px;" onclick="nextPage(4)">One Last Thing...</button>
+    </section>
+
+    <section id="page4" class="page">
+        <h1>The Surprise</h1>
+        <button class="btn" id="surpriseBtn" onclick="showFinalSurprise()">Open Your Surprise 🎁</button>
+        <div id="final-surprise">
+            <div class="final-message">
+                Will you stay mine forever? ❤️
+            </div>
+            <div class="surprise-photo-card">
+                <img src="surprise_photo.png" alt="Forever">
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Start effects on load
+        window.onload = () => {
+            fireConfetti();
+            createHearts(600); // Continuous low-density hearts
+        };
+
+        // Navigation function
+        function nextPage(pageNumber) {
+            fireConfetti();
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const nextPageElement = document.getElementById('page' + pageNumber);
+            nextPageElement.classList.add('active');
+            
+            // Special function for Page 3 typed text
+            if (pageNumber === 3) {
+                startTyping();
+            }
+        }
+
+        // Surprise logic
+        function showFinalSurprise() {
+            fireConfettiBig();
+            document.getElementById('surpriseBtn').style.display = 'none';
+            document.getElementById('final-surprise').style.display = 'block';
+            
+            // Final continuous confetti burst
+            var end = Date.now() + (3 * 1000);
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#d32f2f', '#ff4081', '#ffffff']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#d32f2f', '#ff4081', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // Typed Text for Page 3
+        const message = "My dearest Ritika, every moment with you is a gift. You light up my world with your smile and fill my heart with so much happiness. On your birthday, I want you to know how deeply you are loved, today and always. Happy Birthday, my beautiful girl! ✨";
+        let index = 0;
+        function startTyping() {
+            const container = document.getElementById('typed-text');
+            container.innerHTML = '';
+            index = 0;
+            typeNextCharacter();
+        }
+
+        function typeNextCharacter() {
+            if (index < message.length) {
+                document.getElementById('typed-text').innerHTML += message.charAt(index);
+                index++;
+                setTimeout(typeNextCharacter, 60); // Speed of typing
+            }
+        }
+
+        // Confetti Functions
+        function fireConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#d32f2f', '#ff4081', '#ffffff']
+            });
+        }
+
+        function fireConfettiBig() {
+            confetti({
+                particleCount: 200,
+                spread: 100,
+                origin: { y: 0.5 },
+                colors: ['#d32f2f', '#ff4081', '#ffffff', '#9c27b0']
+            });
+        }
+
+        // Floating Hearts logic
+        const heartsContainer = document.getElementById('hearts-container');
+        function createHearts(interval) {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('heart');
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 3 + 2) + 's'; // Random speed
+                heart.style.fontSize = (Math.random() * 10 + 15) + 'px'; // Random size
+                heartsContainer.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 4000);
+            }, interval);
+        }
+    </script>
+</body>
+</html>
